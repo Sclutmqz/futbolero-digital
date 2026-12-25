@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;background:transparent"><script>
+const ALLOWED_ORIGIN = 'https://REEMPLAZA_USUARIO.github.io';
+window.addEventListener('message',event=>{
+ if(event.origin!==ALLOWED_ORIGIN || !event.data || event.data.channel!=='futbolero-v1')return;
+ const {id,action,args}=event.data;
+ if(!/^[a-zA-Z]+$/.test(action||'')||typeof id!=='string')return;
+ google.script.run.withSuccessHandler(result=>event.source.postMessage({channel:'futbolero-v1',id,ok:true,result},event.origin))
+ .withFailureHandler(error=>event.source.postMessage({channel:'futbolero-v1',id,ok:false,error:error.message||'Error'},event.origin))
+ .runAction(action,args||{});
+});
+parent.postMessage({channel:'futbolero-v1',ready:true},ALLOWED_ORIGIN);
+</script></body></html>
